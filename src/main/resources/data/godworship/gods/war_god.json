@@ -1,0 +1,122 @@
+{
+    "id": "war_god",
+    "display_name": "Arkon, the Conqueror",
+    "description": "The god of battle, strength, and conquest.",
+    "alignment": "chaotic_neutral",
+    "domain": "war",
+    "dedication_buffs": [
+        {
+            "effect": "minecraft:strength",
+            "duration": -1,
+            "amplifier": 0
+        }
+    ],
+    "active_buffs": [
+        {
+            "effect": "minecraft:speed",
+            "duration": 600,
+            "amplifier": 0
+        }
+    ],
+    "required_items": [
+        "minecraft:iron_sword",
+        "minecraft:shield",
+        "minecraft:arrow",
+        "minecraft:gunpowder",
+        "minecraft:tnt",
+        "minecraft:iron_ingot",
+        "minecraft:gold_ingot"
+    ],
+    "sacrifice_multiplier": 1.1,
+    "worship_interval": 800,
+    "worship_cost": 12,
+    "rival_gods": [
+        "death_god",
+        "nature_god"
+    ],
+    "rank_thresholds": [
+        {
+            "name": "Warrior",
+            "wp_required": 0
+        },
+        {
+            "name": "Squire",
+            "wp_required": 150
+        },
+        {
+            "name": "Knight",
+            "wp_required": 700,
+            "bonus_buffs": [
+                {
+                    "effect": "minecraft:resistance",
+                    "duration": -1,
+                    "amplifier": 0
+                }
+            ]
+        },
+        {
+            "name": "Warlord",
+            "wp_required": 3000
+        },
+        {
+            "name": "Conqueror",
+            "wp_required": 15000
+        }
+    ],
+    "invocations": [
+        {
+            "id": "battle_cry",
+            "display_name": "Battle Cry",
+            "type": "buff",
+            "wp_cost": 30,
+            "min_rank": "Squire",
+            "cooldown_ticks": 1200,
+            "handler": "buff",
+            "required_tier": "ALTAR",
+            "params": {
+                "effect": "minecraft:strength",
+                "duration": 1200,
+                "amplifier": 1,
+                "target": "allies",
+                "radius": 20.0
+            }
+        },
+        {
+            "id": "reinforcements",
+            "display_name": "Call Reinforcements",
+            "type": "summon",
+            "wp_cost": 60,
+            "min_rank": "Knight",
+            "cooldown_ticks": 6000,
+            "handler": "summon",
+            "required_tier": "ALTAR",
+            "params": {
+                "entity": "minecraft:pillager",
+                "count": 3,
+                "range": 5.0
+            }
+        },
+        {
+            "id": "berserk",
+            "display_name": "Berserker Rage",
+            "type": "buff",
+            "wp_cost": 50,
+            "min_rank": "Warlord",
+            "cooldown_ticks": 2400,
+            "handler": "buff",
+            "required_tier": "NONE",
+            "params": {
+                "effect": "minecraft:strength",
+                "duration": 600,
+                "amplifier": 2,
+                "target": "self"
+            }
+        }
+    ],
+    "forbidden_actions": [
+        {
+            "type": "sleep",
+            "wp_cost": 10
+        }
+    ]
+}

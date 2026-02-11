@@ -1,0 +1,144 @@
+{
+    "id": "nature_god",
+    "display_name": "Verdantia, Mother of Roots",
+    "description": "The nurturing force of nature that despises destruction.",
+    "alignment": "neutral_good",
+    "domain": "nature",
+    "dedication_buffs": [
+        {
+            "effect": "minecraft:regeneration",
+            "duration": -1,
+            "amplifier": 0
+        }
+    ],
+    "active_buffs": [
+        {
+            "effect": "minecraft:luck",
+            "duration": 600,
+            "amplifier": 0
+        }
+    ],
+    "required_items": [
+        "minecraft:wheat",
+        "minecraft:carrot",
+        "minecraft:potato",
+        "minecraft:apple",
+        "minecraft:bone_meal",
+        "minecraft:oak_sapling",
+        "minecraft:spruce_sapling",
+        "minecraft:birch_sapling",
+        "minecraft:jungle_sapling",
+        "minecraft:acacia_sapling",
+        "minecraft:dark_oak_sapling"
+    ],
+    "sacrifice_multiplier": 1.2,
+    "worship_interval": 600,
+    "worship_cost": 10,
+    "rival_gods": [
+        "fire_god",
+        "death_god"
+    ],
+    "rank_thresholds": [
+        {
+            "name": "Devotee",
+            "wp_required": 0
+        },
+        {
+            "name": "Acolyte",
+            "wp_required": 120
+        },
+        {
+            "name": "Zealot",
+            "wp_required": 600,
+            "bonus_buffs": [
+                {
+                    "effect": "minecraft:hero_of_the_village",
+                    "duration": -1,
+                    "amplifier": 0
+                }
+            ]
+        },
+        {
+            "name": "Prophet",
+            "wp_required": 2500
+        },
+        {
+            "name": "Avatar",
+            "wp_required": 12000
+        }
+    ],
+    "invocations": [
+        {
+            "id": "pray_for_rain",
+            "display_name": "Pray for Rain",
+            "type": "weather",
+            "wp_cost": 25,
+            "min_rank": "Acolyte",
+            "cooldown_ticks": 6000,
+            "handler": "weather",
+            "required_tier": "NONE",
+            "params": {
+                "weather": "rain",
+                "duration_ticks": 6000
+            }
+        },
+        {
+            "id": "regrowth",
+            "display_name": "Regrowth",
+            "type": "buff",
+            "wp_cost": 40,
+            "min_rank": "Devotee",
+            "cooldown_ticks": 1200,
+            "handler": "buff",
+            "required_tier": "NONE",
+            "params": {
+                "effect": "minecraft:regeneration",
+                "duration": 600,
+                "amplifier": 1,
+                "target": "allies",
+                "radius": 15.0
+            }
+        },
+        {
+            "id": "summon_wolves",
+            "display_name": "Summon Guardians",
+            "type": "summon",
+            "wp_cost": 60,
+            "min_rank": "Zealot",
+            "cooldown_ticks": 3600,
+            "handler": "summon",
+            "required_tier": "ALTAR",
+            "params": {
+                "entity": "minecraft:wolf",
+                "count": 3,
+                "range": 4.0
+            }
+        },
+        {
+            "id": "clear_skies",
+            "display_name": "Clear Skies",
+            "type": "weather",
+            "wp_cost": 15,
+            "min_rank": "Acolyte",
+            "cooldown_ticks": 6000,
+            "handler": "weather",
+            "required_tier": "NONE",
+            "params": {
+                "weather": "clear",
+                "duration_ticks": 12000
+            }
+        }
+    ],
+    "forbidden_actions": [
+        {
+            "type": "break_block",
+            "param": "#minecraft:logs",
+            "wp_cost": 1
+        },
+        {
+            "type": "kill_entity",
+            "param": "minecraft:villager",
+            "wp_cost": 50
+        }
+    ]
+}

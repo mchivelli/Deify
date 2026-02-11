@@ -1,0 +1,142 @@
+{
+    "id": "death_god",
+    "display_name": "Morthos, the Silent King",
+    "description": "The inevitable end. Grants resilience but demands life.",
+    "alignment": "lawful_evil",
+    "domain": "death",
+    "dedication_buffs": [
+        {
+            "effect": "minecraft:resistance",
+            "duration": -1,
+            "amplifier": 0
+        }
+    ],
+    "active_buffs": [
+        {
+            "effect": "minecraft:slowness",
+            "duration": 100,
+            "amplifier": 0
+        },
+        {
+            "effect": "minecraft:strength",
+            "duration": 600,
+            "amplifier": 1
+        }
+    ],
+    "required_items": [
+        "minecraft:bone",
+        "minecraft:rotten_flesh",
+        "minecraft:spider_eye",
+        "minecraft:fermented_spider_eye",
+        "minecraft:wither_rose",
+        "minecraft:skeleton_skull",
+        "minecraft:zombie_head"
+    ],
+    "sacrifice_multiplier": 2.0,
+    "worship_interval": 3600,
+    "worship_cost": 50,
+    "rival_gods": [
+        "nature_god",
+        "war_god"
+    ],
+    "rank_thresholds": [
+        {
+            "name": "Devotee",
+            "wp_required": 0
+        },
+        {
+            "name": "Acolyte",
+            "wp_required": 200
+        },
+        {
+            "name": "Zealot",
+            "wp_required": 1000,
+            "bonus_buffs": [
+                {
+                    "effect": "minecraft:invisibility",
+                    "duration": -1,
+                    "amplifier": 0
+                }
+            ]
+        },
+        {
+            "name": "Prophet",
+            "wp_required": 4000
+        },
+        {
+            "name": "Avatar",
+            "wp_required": 20000
+        }
+    ],
+    "invocations": [
+        {
+            "id": "omen",
+            "display_name": "Grim Omen",
+            "type": "weather",
+            "wp_cost": 30,
+            "min_rank": "Acolyte",
+            "cooldown_ticks": 12000,
+            "handler": "weather",
+            "required_tier": "NONE",
+            "params": {
+                "weather": "thunder",
+                "duration_ticks": 6000
+            }
+        },
+        {
+            "id": "undying_will",
+            "display_name": "Undying Will",
+            "type": "buff",
+            "wp_cost": 40,
+            "min_rank": "Devotee",
+            "cooldown_ticks": 2400,
+            "handler": "buff",
+            "required_tier": "NONE",
+            "params": {
+                "effect": "minecraft:resistance",
+                "duration": 1200,
+                "amplifier": 1,
+                "target": "self"
+            }
+        },
+        {
+            "id": "raise_dead",
+            "display_name": "Raise Dead",
+            "type": "summon",
+            "wp_cost": 80,
+            "min_rank": "Zealot",
+            "cooldown_ticks": 3600,
+            "handler": "summon",
+            "required_tier": "ALTAR",
+            "params": {
+                "entity": "minecraft:zombie",
+                "count": 4,
+                "range": 5.0
+            }
+        },
+        {
+            "id": "plague",
+            "display_name": "Plague",
+            "type": "buff",
+            "wp_cost": 70,
+            "min_rank": "Prophet",
+            "cooldown_ticks": 4800,
+            "handler": "buff",
+            "required_tier": "SHRINE",
+            "params": {
+                "effect": "minecraft:poison",
+                "duration": 400,
+                "amplifier": 1,
+                "target": "enemies",
+                "radius": 15.0
+            }
+        }
+    ],
+    "forbidden_actions": [
+        {
+            "type": "heal",
+            "param": "minecraft:potion",
+            "wp_cost": 5
+        }
+    ]
+}

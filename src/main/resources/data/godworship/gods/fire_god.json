@@ -1,0 +1,124 @@
+{
+    "id": "fire_god",
+    "display_name": "Ignar, Lord of Flame",
+    "description": "The consuming fire that purifies and destroys.",
+    "alignment": "chaotic_neutral",
+    "domain": "fire",
+    "dedication_buffs": [
+        {
+            "effect": "minecraft:fire_resistance",
+            "duration": -1,
+            "amplifier": 0
+        }
+    ],
+    "active_buffs": [
+        {
+            "effect": "minecraft:strength",
+            "duration": 600,
+            "amplifier": 0
+        }
+    ],
+    "required_items": [
+        "minecraft:blaze_rod",
+        "minecraft:blaze_powder",
+        "minecraft:magma_cream",
+        "minecraft:coal",
+        "minecraft:charcoal",
+        "minecraft:lava_bucket"
+    ],
+    "sacrifice_multiplier": 1.5,
+    "worship_interval": 1200,
+    "worship_cost": 15,
+    "rival_gods": [
+        "nature_god",
+        "storm_god"
+    ],
+    "rank_thresholds": [
+        {
+            "name": "Devotee",
+            "wp_required": 0
+        },
+        {
+            "name": "Acolyte",
+            "wp_required": 100
+        },
+        {
+            "name": "Zealot",
+            "wp_required": 500,
+            "bonus_buffs": [
+                {
+                    "effect": "minecraft:haste",
+                    "duration": -1,
+                    "amplifier": 0
+                }
+            ]
+        },
+        {
+            "name": "Prophet",
+            "wp_required": 2000
+        },
+        {
+            "name": "Avatar",
+            "wp_required": 10000
+        }
+    ],
+    "invocations": [
+        {
+            "id": "ignite",
+            "display_name": "Ignite Target",
+            "type": "targeted_effect",
+            "wp_cost": 20,
+            "min_rank": "Devotee",
+            "cooldown_ticks": 200,
+            "handler": "targeted_effect",
+            "required_tier": "NONE",
+            "params": {
+                "effect": "minecraft:fire",
+                "duration": 10
+            }
+        },
+        {
+            "id": "ember_skin",
+            "display_name": "Ember Skin",
+            "type": "buff",
+            "wp_cost": 30,
+            "min_rank": "Acolyte",
+            "cooldown_ticks": 1200,
+            "handler": "buff",
+            "required_tier": "NONE",
+            "params": {
+                "effect": "minecraft:fire_resistance",
+                "duration": 6000,
+                "amplifier": 0,
+                "target": "self"
+            }
+        },
+        {
+            "id": "summon_blaze",
+            "display_name": "Summon Blaze",
+            "type": "summon",
+            "wp_cost": 50,
+            "min_rank": "Zealot",
+            "cooldown_ticks": 3600,
+            "handler": "summon",
+            "required_tier": "ALTAR",
+            "params": {
+                "entity": "minecraft:blaze",
+                "count": 2,
+                "range": 5.0
+            }
+        }
+    ],
+    "forbidden_actions": [
+        {
+            "type": "place_block",
+            "param": "minecraft:water",
+            "wp_cost": 10
+        },
+        {
+            "type": "use_item",
+            "param": "minecraft:water_bucket",
+            "wp_cost": 10
+        }
+    ]
+}
