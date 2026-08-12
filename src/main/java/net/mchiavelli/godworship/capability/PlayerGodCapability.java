@@ -37,6 +37,9 @@ public interface PlayerGodCapability {
     /** Sets worship points for a specific god directly. */
     void setWorshipPoints(String godId, int amount);
 
+    /** Resets worship points for a specific god to 0. */
+    void resetWorshipPoints(String godId);
+
     /** Returns the full WP map (unmodifiable). */
     Map<String, Integer> getAllWorshipPoints();
 
@@ -58,6 +61,14 @@ public interface PlayerGodCapability {
 
     /** Sets the last dedication change time. */
     void setLastDedicationTime(long time);
+
+    // ── Invocation Cooldowns ────────────────────────────────────────────
+
+    /** Returns the game tick when the given invocation was last used (0 if never). */
+    long getInvocationCooldown(String invocationId);
+
+    /** Records the game tick when an invocation was used. */
+    void setInvocationCooldown(String invocationId, long tick);
 
     // ── Persistent Effects (Curses) ─────────────────────────────────────
 

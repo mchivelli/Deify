@@ -1,0 +1,113 @@
+{
+  "id": "sanguinar",
+  "display_name": "Sanguinar the Kingmaker",
+  "description": "A blood-soaked sovereign of war and ambition who rewards domination.",
+  "alignment": "chaotic_evil",
+  "domain": "war, ambition, chaos",
+  "texture": "godworship:textures/gui/gods/sanguinar.png",
+  "texture_dimensions": [64, 64],
+  "sacrifice_multiplier": 1.4,
+  "worship_interval": 600,
+  "worship_cost": 10,
+  "reset_on_death": true,
+  "rival_gods": ["imperius"],
+  "required_items": [
+    "butchery:villager_corpse",
+    "butchery:villagercorpse"
+  ],
+  "dedication_buffs": [
+    { "effect": "minecraft:strength", "duration": -1, "amplifier": 0 }
+  ],
+  "active_buffs": [
+    { "effect": "minecraft:strength", "duration": 2400, "amplifier": 1 },
+    { "effect": "minecraft:resistance", "duration": 2400, "amplifier": 0 }
+  ],
+  "attribute_modifiers": [
+    {
+      "attribute": "minecraft:generic.attack_damage",
+      "base_amount": 0.1,
+      "operation": "add"
+    },
+    {
+      "attribute": "minecraft:generic.max_health",
+      "base_amount": 0.05,
+      "operation": "add"
+    }
+  ],
+  "kill_targets": [
+    "minecraft:villager",
+    "minecraft:wandering_trader"
+  ],
+  "rank_thresholds": [
+    { "name": "Aspirant",  "wp_required": 0 },
+    { "name": "Vanguard",  "wp_required": 75,   "bonus_buffs": [{ "effect": "minecraft:strength", "duration": -1, "amplifier": 0 }] },
+    { "name": "Warmaster", "wp_required": 250,  "bonus_buffs": [{ "effect": "minecraft:strength", "duration": -1, "amplifier": 1 }] },
+    { "name": "Tyrant",    "wp_required": 800,  "bonus_buffs": [{ "effect": "minecraft:resistance", "duration": -1, "amplifier": 0 }] },
+    { "name": "Kingmaker", "wp_required": 2500, "bonus_buffs": [{ "effect": "minecraft:resistance", "duration": -1, "amplifier": 1 }] }
+  ],
+  "forbidden_actions": [
+    { "type": "kill_entity", "param": "minecraft:iron_golem", "wp_cost": 30 }
+  ],
+  "invocations": [
+    {
+      "id": "blood_rage",
+      "display_name": "Blood Rage",
+      "type": "active",
+      "wp_cost": 30,
+      "min_rank": "Vanguard",
+      "cooldown_ticks": 1200,
+      "handler": "blood_rage",
+      "required_tier": "NONE",
+      "params": {
+        "effect": "minecraft:strength",
+        "duration": 300,
+        "amplifier": 2,
+        "hp_cost": 4.0
+      }
+    },
+    {
+      "id": "crimson_shield",
+      "display_name": "Crimson Shield",
+      "type": "active",
+      "wp_cost": 60,
+      "min_rank": "Warmaster",
+      "cooldown_ticks": 2400,
+      "handler": "buff",
+      "required_tier": "NONE",
+      "params": {
+        "effect": "minecraft:absorption",
+        "duration": 400,
+        "amplifier": 3,
+        "target": "self"
+      }
+    },
+    {
+      "id": "kingmakers_decree",
+      "display_name": "Kingmaker's Decree",
+      "type": "active",
+      "wp_cost": 100,
+      "min_rank": "Tyrant",
+      "cooldown_ticks": 6000,
+      "handler": "mark",
+      "required_tier": "NONE",
+      "params": {
+        "duration": 1200,
+        "damage_multiplier": 2.0,
+        "range": 20.0
+      }
+    },
+    {
+      "id": "blood_price",
+      "display_name": "Blood Price",
+      "type": "anti",
+      "wp_cost": 200,
+      "min_rank": "Kingmaker",
+      "cooldown_ticks": 18000,
+      "handler": "anti_invocation",
+      "required_tier": "NONE",
+      "params": {
+        "radius": 15.0
+      }
+    }
+  ]
+}

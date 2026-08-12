@@ -31,6 +31,15 @@ public class GodData {
     private final List<ForbiddenAction> forbiddenActions;
     private final List<RankThreshold> rankThresholds;
     private final double favorDecayRate;
+    // ── New fields ──────────────────────────────────────────────────────
+    private final List<AttributeModifierEntry> attributeModifiers;
+    private final List<String> killTargets;
+    private final ResourceLocation texture;
+    private final int textureWidth;
+    private final int textureHeight;
+    private final boolean witherTouch;
+    private final boolean resetOnDeath;
+    private final int xpPerPoint;
 
     private GodData(Builder builder) {
         this.id = builder.id;
@@ -49,6 +58,14 @@ public class GodData {
         this.favorDecayRate = builder.favorDecayRate;
         this.invocations = Collections.unmodifiableList(builder.invocations);
         this.forbiddenActions = Collections.unmodifiableList(builder.forbiddenActions);
+        this.attributeModifiers = Collections.unmodifiableList(builder.attributeModifiers);
+        this.killTargets = Collections.unmodifiableList(builder.killTargets);
+        this.texture = builder.texture;
+        this.textureWidth = builder.textureWidth;
+        this.textureHeight = builder.textureHeight;
+        this.witherTouch = builder.witherTouch;
+        this.resetOnDeath = builder.resetOnDeath;
+        this.xpPerPoint = builder.xpPerPoint;
     }
 
     // ── Getters ──────────────────────────────────────────────────────────
@@ -117,6 +134,46 @@ public class GodData {
         return forbiddenActions;
     }
 
+    public List<AttributeModifierEntry> getAttributeModifiers() {
+        return attributeModifiers;
+    }
+
+    /**
+     * Entity type IDs (e.g. "minecraft:pillager") that grant WP when killed by a
+     * worshiper.
+     */
+    public List<String> getKillTargets() {
+        return killTargets;
+    }
+
+    /** Texture ResourceLocation for the god icon in the GUI. */
+    public ResourceLocation getTexture() {
+        return texture;
+    }
+
+    public int getTextureWidth() {
+        return textureWidth;
+    }
+
+    public int getTextureHeight() {
+        return textureHeight;
+    }
+
+    /** If true, attacking enemies inflicts Wither effect (scales with WP). */
+    public boolean hasWitherTouch() {
+        return witherTouch;
+    }
+
+    /** If true, worship points reset to 0 on death. */
+    public boolean isResetOnDeath() {
+        return resetOnDeath;
+    }
+
+    /** XP levels granted per worship point (for Xerion). 0 means disabled. */
+    public int getXpPerPoint() {
+        return xpPerPoint;
+    }
+
     /**
      * Returns the highest rank the player qualifies for based on worship points.
      */
@@ -158,7 +215,9 @@ public class GodData {
      */
     public record BuffEntry(String effect, int duration, int amplifier) {
         public ResourceLocation effectLocation() {
-            return new ResourceLocation(effect);
+            String safeEffect = effect == null ? "" : effect;
+            ResourceLocation parsed = ResourceLocation.tryParse(safeEffect);
+            return parsed != null ? parsed : new ResourceLocation("minecraft", "air");
         }
     }
 
@@ -191,6 +250,21 @@ public class GodData {
             String type, // e.g. "break_block", "kill_entity", "sleep"
             String param, // e.g. block tag, entity ID
             int wpCost) {
+    }
+
+    /**
+     * An attribute modifier that scales with worship points.
+     * value = base_amount * wp
+     * e.g. base_amount=0.2 and wp=5 -> +1.0 to the attribute.
+     */
+    public record AttributeModifierEntry(
+            String attribute, // e.g. "minecraft:generic.attack_damage"
+            double baseAmount, // amount per worship point
+            String operation // "add", "multiply_base", "multiply_total"
+    ) {
+        public ResourceLocation attributeLocation() {
+            return new ResourceLocation(attribute);
+        }
     }
 
     // ── JSON Deserialization ────────────────────────────────────────────
@@ -233,7 +307,10 @@ public class GodData {
             if (json.has("required_items")) {
                 JsonArray items = json.getAsJsonArray("required_items");
                 for (JsonElement item : items) {
-                    builder.requiredItems.add(new ResourceLocation(item.getAsString()));
+                    ResourceLocation parsedItem = ResourceLocation.tryParse(item.getAsString());
+                    if (parsedItem != null) {
+                        builder.requiredItems.add(parsedItem);
+                    }
                 }
             }
 
@@ -242,6 +319,29 @@ public class GodData {
             builder.worshipInterval = getIntOrDefault(json, "worship_interval", 600);
             builder.worshipCost = getIntOrDefault(json, "worship_cost", 10);
             builder.favorDecayRate = getDoubleOrDefault(json, "favor_decay_rate", 0.0);
+
+            // Texture (defaults to godworship:textures/gui/gods/<id>.png)
+            ResourceLocation defaultTexture = new ResourceLocation("godworship",
+                    "textures/gui/gods/" + builder.id + ".png");
+            builder.texture = json.has("texture")
+                    ? parseResourceLocation(getStringOrDefault(json, "texture", defaultTexture.toString()),
+                            defaultTexture)
+                    : defaultTexture;
+
+            if (json.has("texture_dimensions")) {
+                JsonElement dims = json.get("texture_dimensions");
+                if (dims.isJsonArray()) {
+                    JsonArray arr = dims.getAsJsonArray();
+                    if (arr.size() >= 2) {
+                        builder.textureWidth = arr.get(0).getAsInt();
+                        builder.textureHeight = arr.get(1).getAsInt();
+                    }
+                } else if (dims.isJsonObject()) {
+                    JsonObject dimObj = dims.getAsJsonObject();
+                    builder.textureWidth = getIntOrDefault(dimObj, "width", builder.textureWidth);
+                    builder.textureHeight = getIntOrDefault(dimObj, "height", builder.textureHeight);
+                }
+            }
 
             // Rival gods
             if (json.has("rival_gods")) {
@@ -291,13 +391,35 @@ public class GodData {
                     JsonObject obj = elem.getAsJsonObject();
                     String type = getStringOrThrow(obj, "type");
                     String param = getStringOrDefault(obj, "param", "");
-                    // Support legacy/alternate field names if needed, but stick to 'param' for now
-                    // For block breaking: param might be a tag string like "#minecraft:logs"
-                    // For entity killing: param might be "minecraft:villager"
                     int cost = getIntOrDefault(obj, "wp_cost", 1);
                     builder.forbiddenActions.add(new ForbiddenAction(type, param, cost));
                 }
             }
+
+            // Attribute Modifiers (scalable buffs per WP)
+            if (json.has("attribute_modifiers")) {
+                JsonArray mods = json.getAsJsonArray("attribute_modifiers");
+                for (JsonElement elem : mods) {
+                    JsonObject obj = elem.getAsJsonObject();
+                    String attr = getStringOrThrow(obj, "attribute");
+                    double baseAmount = getDoubleOrDefault(obj, "base_amount", 0.0);
+                    String operation = getStringOrDefault(obj, "operation", "add");
+                    builder.attributeModifiers.add(new AttributeModifierEntry(attr, baseAmount, operation));
+                }
+            }
+
+            // Kill Targets (entity IDs that grant WP when killed by this god's worshiper)
+            if (json.has("kill_targets")) {
+                JsonArray targets = json.getAsJsonArray("kill_targets");
+                for (JsonElement elem : targets) {
+                    builder.killTargets.add(elem.getAsString());
+                }
+            }
+
+            // Special flags
+            builder.witherTouch = json.has("wither_touch") && json.get("wither_touch").getAsBoolean();
+            builder.resetOnDeath = json.has("reset_on_death") && json.get("reset_on_death").getAsBoolean();
+            builder.xpPerPoint = getIntOrDefault(json, "xp_per_point", 0);
 
             return new GodData(builder);
         } catch (Exception e) {
@@ -334,7 +456,7 @@ public class GodData {
     }
 
     private static String getStringOrDefault(JsonObject obj, String key, String defaultVal) {
-        return obj.has(key) && !obj.get(key).isJsonPrimitive() ? obj.get(key).getAsString() : defaultVal;
+        return obj.has(key) && obj.get(key).isJsonPrimitive() ? obj.get(key).getAsString() : defaultVal;
     }
 
     private static int getIntOrDefault(JsonObject obj, String key, int defaultVal) {
@@ -343,6 +465,11 @@ public class GodData {
 
     private static double getDoubleOrDefault(JsonObject obj, String key, double defaultVal) {
         return obj.has(key) && obj.get(key).isJsonPrimitive() ? obj.get(key).getAsDouble() : defaultVal;
+    }
+
+    private static ResourceLocation parseResourceLocation(String value, ResourceLocation defaultVal) {
+        ResourceLocation parsed = ResourceLocation.tryParse(value);
+        return parsed != null ? parsed : defaultVal;
     }
 
     // ── Builder ─────────────────────────────────────────────────────────
@@ -364,5 +491,13 @@ public class GodData {
         double favorDecayRate = 0.0;
         List<Invocation> invocations = new ArrayList<>();
         List<ForbiddenAction> forbiddenActions = new ArrayList<>();
+        List<AttributeModifierEntry> attributeModifiers = new ArrayList<>();
+        List<String> killTargets = new ArrayList<>();
+        ResourceLocation texture = new ResourceLocation("godworship", "textures/gui/gods/default.png");
+        int textureWidth = 64;
+        int textureHeight = 64;
+        boolean witherTouch = false;
+        boolean resetOnDeath = false;
+        int xpPerPoint = 0;
     }
 }

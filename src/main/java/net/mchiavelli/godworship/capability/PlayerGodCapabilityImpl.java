@@ -2,7 +2,6 @@ package net.mchiavelli.godworship.capability;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.world.effect.MobEffectInstance;
 
 import java.util.ArrayList;
@@ -23,6 +22,7 @@ public class PlayerGodCapabilityImpl implements PlayerGodCapability {
     private long lastWorshipTime = 0;
     private long lastDedicationTime = 0;
     private final List<MobEffectInstance> persistentEffects = new ArrayList<>();
+    private final Map<String, Long> invocationCooldowns = new HashMap<>();
 
     // ── Dedication ──────────────────────────────────────────────────────
 
@@ -61,6 +61,11 @@ public class PlayerGodCapabilityImpl implements PlayerGodCapability {
     }
 
     @Override
+    public void resetWorshipPoints(String godId) {
+        worshipPoints.put(godId, 0);
+    }
+
+    @Override
     public Map<String, Integer> getAllWorshipPoints() {
         return Collections.unmodifiableMap(worshipPoints);
     }
@@ -91,6 +96,18 @@ public class PlayerGodCapabilityImpl implements PlayerGodCapability {
     @Override
     public void setLastDedicationTime(long time) {
         this.lastDedicationTime = time;
+    }
+
+    // ── Invocation Cooldowns ────────────────────────────────────────────
+
+    @Override
+    public long getInvocationCooldown(String invocationId) {
+        return invocationCooldowns.getOrDefault(invocationId, 0L);
+    }
+
+    @Override
+    public void setInvocationCooldown(String invocationId, long tick) {
+        invocationCooldowns.put(invocationId, tick);
     }
 
     // ── Persistent Effects (Curses) ─────────────────────────────────────
@@ -125,6 +142,7 @@ public class PlayerGodCapabilityImpl implements PlayerGodCapability {
     private static final String TAG_LAST_WORSHIP = "LastWorshipTime";
     private static final String TAG_LAST_DEDICATION = "LastDedicationTime";
     private static final String TAG_PERSISTENT_EFFECTS = "PersistentEffects";
+    private static final String TAG_INVOCATION_COOLDOWNS = "InvocationCooldowns";
 
     @Override
     public CompoundTag serializeNBT() {
@@ -146,6 +164,12 @@ public class PlayerGodCapabilityImpl implements PlayerGodCapability {
             effectsList.add(effectTag);
         }
         tag.put(TAG_PERSISTENT_EFFECTS, effectsList);
+
+        CompoundTag invCooldownTag = new CompoundTag();
+        for (Map.Entry<String, Long> entry : invocationCooldowns.entrySet()) {
+            invCooldownTag.putLong(entry.getKey(), entry.getValue());
+        }
+        tag.put(TAG_INVOCATION_COOLDOWNS, invCooldownTag);
 
         return tag;
     }
@@ -173,6 +197,14 @@ public class PlayerGodCapabilityImpl implements PlayerGodCapability {
                 if (effect != null) {
                     this.persistentEffects.add(effect);
                 }
+            }
+        }
+
+        this.invocationCooldowns.clear();
+        if (tag.contains(TAG_INVOCATION_COOLDOWNS)) {
+            CompoundTag invTag = tag.getCompound(TAG_INVOCATION_COOLDOWNS);
+            for (String key : invTag.getAllKeys()) {
+                this.invocationCooldowns.put(key, invTag.getLong(key));
             }
         }
     }

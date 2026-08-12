@@ -8,9 +8,9 @@ import net.mchiavelli.godworship.data.GodRegistry;
 import net.mchiavelli.godworship.init.ModBlocks;
 import net.mchiavelli.godworship.init.ModMenuTypes;
 import net.mchiavelli.godworship.util.EffectHelper;
+import net.mchiavelli.godworship.util.OfferingHelper;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -22,7 +22,6 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.SlotItemHandler;
-import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.Optional;
 
@@ -48,19 +47,21 @@ public class WorshippingAltarMenu extends AbstractContainerMenu {
 
         IItemHandler handler = blockEntity.getItemHandler();
 
-        // Add offering slot (centered)
-        this.addSlot(new SlotItemHandler(handler, 0, 80, 35));
+        // Add offering slot (right side of god info panel)
+        this.addSlot(new SlotItemHandler(handler, 0, 183, 52));
 
-        // Add player inventory (3 rows of 9)
+        // Add player inventory (3 rows of 9, centered in 256px width)
+        int invX = 47;
+        int invY = 174;
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                this.addSlot(new Slot(playerInv, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
+                this.addSlot(new Slot(playerInv, col + row * 9 + 9, invX + col * 18, invY + row * 18));
             }
         }
 
-        // Add hotbar
+        // Add hotbar (with gap below inventory)
         for (int col = 0; col < 9; col++) {
-            this.addSlot(new Slot(playerInv, col, 8 + col * 18, 142));
+            this.addSlot(new Slot(playerInv, col, invX + col * 18, invY + 58));
         }
     }
 
@@ -110,17 +111,7 @@ public class WorshippingAltarMenu extends AbstractContainerMenu {
             GodData god = godOpt.get();
 
             // Validate offering item against god's required items
-            ResourceLocation offeringId = ForgeRegistries.ITEMS.getKey(offering.getItem());
-            boolean isValidOffering = god.getRequiredItems().isEmpty(); // If no items defined, accept anything
-
-            if (!god.getRequiredItems().isEmpty() && offeringId != null) {
-                for (ResourceLocation required : god.getRequiredItems()) {
-                    if (required.equals(offeringId)) {
-                        isValidOffering = true;
-                        break;
-                    }
-                }
-            }
+            boolean isValidOffering = OfferingHelper.isValidOffering(offering, god.getRequiredItems());
 
             if (!isValidOffering) {
                 player.sendSystemMessage(Component.translatable("message.godworship.invalid_offering",

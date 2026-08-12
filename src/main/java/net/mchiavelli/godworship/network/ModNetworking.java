@@ -56,6 +56,13 @@ public class ModNetworking {
                 .consumerMainThread(WorshipRequestPacket::handle)
                 .add();
 
+        // Client → Server: Invocation request from Devotion GUI
+        CHANNEL.messageBuilder(InvocationRequestPacket.class, nextId(), NetworkDirection.PLAY_TO_SERVER)
+                .encoder(InvocationRequestPacket::encode)
+                .decoder(InvocationRequestPacket::decode)
+                .consumerMainThread(InvocationRequestPacket::handle)
+                .add();
+
         LOGGER.info("[GodWorship] Network channel registered with {} packet type(s)", packetId);
     }
 

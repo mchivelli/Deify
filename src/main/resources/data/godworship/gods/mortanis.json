@@ -1,0 +1,111 @@
+{
+  "id": "mortanis",
+  "display_name": "Mortanis the End of All",
+  "description": "The silence after all songs, patron of endings and decay.",
+  "alignment": "lawful_evil",
+  "domain": "death, endings, lifeless things",
+  "texture": "godworship:textures/gui/gods/mortanis.png",
+  "texture_dimensions": [64, 64],
+  "sacrifice_multiplier": 1.45,
+  "worship_interval": 700,
+  "worship_cost": 12,
+  "wither_touch": true,
+  "rival_gods": [],
+  "required_items": [
+    "minecraft:wither_rose",
+    "minecraft:wither_skeleton_skull"
+  ],
+  "dedication_buffs": [
+    { "effect": "minecraft:night_vision", "duration": -1, "amplifier": 0 }
+  ],
+  "active_buffs": [
+    { "effect": "minecraft:strength", "duration": 2400, "amplifier": 0 },
+    { "effect": "minecraft:night_vision", "duration": 2400, "amplifier": 0 }
+  ],
+  "attribute_modifiers": [
+    {
+      "attribute": "minecraft:generic.attack_damage",
+      "base_amount": 0.15,
+      "operation": "add"
+    }
+  ],
+  "kill_targets": [
+    "minecraft:skeleton",
+    "minecraft:wither_skeleton",
+    "minecraft:zombie",
+    "minecraft:drowned",
+    "minecraft:husk",
+    "minecraft:phantom"
+  ],
+  "rank_thresholds": [
+    { "name": "Mourner",      "wp_required": 0 },
+    { "name": "Harvester",    "wp_required": 100,  "bonus_buffs": [{ "effect": "minecraft:night_vision", "duration": -1, "amplifier": 0 }] },
+    { "name": "Dreadcaller",  "wp_required": 350,  "bonus_buffs": [{ "effect": "minecraft:strength", "duration": -1, "amplifier": 0 }] },
+    { "name": "Grave Prophet","wp_required": 1000, "bonus_buffs": [{ "effect": "minecraft:strength", "duration": -1, "amplifier": 1 }] },
+    { "name": "Final Voice",  "wp_required": 3000, "bonus_buffs": [{ "effect": "minecraft:wither", "duration": -1, "amplifier": 0 }] }
+  ],
+  "forbidden_actions": [
+    { "type": "sleep", "param": "", "wp_cost": 20 }
+  ],
+  "invocations": [
+    {
+      "id": "soul_drain",
+      "display_name": "Soul Drain",
+      "type": "active",
+      "wp_cost": 30,
+      "min_rank": "Harvester",
+      "cooldown_ticks": 800,
+      "handler": "soul_drain",
+      "required_tier": "NONE",
+      "params": {
+        "damage": 4.0,
+        "range": 10.0
+      }
+    },
+    {
+      "id": "grave_chill",
+      "display_name": "Grave Chill",
+      "type": "active",
+      "wp_cost": 50,
+      "min_rank": "Dreadcaller",
+      "cooldown_ticks": 1800,
+      "handler": "buff",
+      "required_tier": "NONE",
+      "params": {
+        "effect": "minecraft:slowness",
+        "duration": 300,
+        "amplifier": 1,
+        "radius": 8.0,
+        "target": "enemies"
+      }
+    },
+    {
+      "id": "deaths_embrace",
+      "display_name": "Death's Embrace",
+      "type": "active",
+      "wp_cost": 100,
+      "min_rank": "Grave Prophet",
+      "cooldown_ticks": 6000,
+      "handler": "death_shield",
+      "required_tier": "NONE",
+      "params": {
+        "duration_ticks": 1200,
+        "revive_health": 8.0
+      }
+    },
+    {
+      "id": "veil_of_the_dead",
+      "display_name": "Veil of the Dead",
+      "type": "anti",
+      "wp_cost": 120,
+      "min_rank": "Grave Prophet",
+      "cooldown_ticks": 9600,
+      "handler": "anti_invocation",
+      "required_tier": "NONE",
+      "params": {
+        "radius": 15.0,
+        "grant_immunity_ticks": 600
+      }
+    }
+  ]
+}

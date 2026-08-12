@@ -32,7 +32,15 @@ public class InvocationRegistry {
         register("smite", new SmiteHandler());
         register("buff", new BuffHandler());
         register("summon", new SummonHandler());
-        // register("terrain", new TerrainHandler());
         register("targeted_effect", new TargetedEffectHandler());
+        // Phase 1 handlers
+        register("blood_rage", new net.mchiavelli.godworship.invocation.handlers.BloodRageHandler());
+        register("cleanse", new net.mchiavelli.godworship.invocation.handlers.CleanseHandler());
+        register("soul_drain", new net.mchiavelli.godworship.invocation.handlers.SoulDrainHandler());
+        register("death_shield", new net.mchiavelli.godworship.invocation.handlers.DeathShieldHandler());
+        register("item_buff", new net.mchiavelli.godworship.invocation.handlers.ItemBuffHandler());
+        register("mark", new net.mchiavelli.godworship.invocation.handlers.MarkHandler());
+        register("domain_damage", new net.mchiavelli.godworship.invocation.handlers.DomainDamageHandler());
+        register("anti_invocation", new net.mchiavelli.godworship.invocation.handlers.AntiInvocationHandler());
     }
 }

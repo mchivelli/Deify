@@ -1,0 +1,115 @@
+{
+  "id": "forgrim",
+  "display_name": "Forgrim the Inventor",
+  "description": "Patron of progress, engines, and relentless innovation.",
+  "alignment": "lawful_good",
+  "domain": "technology, progress, innovation",
+  "texture": "godworship:textures/gui/gods/forgrim.png",
+  "texture_dimensions": [64, 64],
+  "sacrifice_multiplier": 1.6,
+  "worship_interval": 800,
+  "worship_cost": 15,
+  "rival_gods": [],
+  "required_items": [
+    "minecraft:netherite_ingot",
+    "minecraft:diamond"
+  ],
+  "dedication_buffs": [
+    { "effect": "minecraft:haste", "duration": -1, "amplifier": 1 }
+  ],
+  "active_buffs": [
+    { "effect": "minecraft:haste", "duration": 2400, "amplifier": 2 },
+    { "effect": "minecraft:strength", "duration": 2400, "amplifier": 0 }
+  ],
+  "attribute_modifiers": [
+    {
+      "attribute": "minecraft:generic.armor_toughness",
+      "base_amount": 0.05,
+      "operation": "add"
+    },
+    {
+      "attribute": "minecraft:generic.attack_speed",
+      "base_amount": 0.02,
+      "operation": "add"
+    }
+  ],
+  "kill_targets": [
+    "minecraft:blaze",
+    "minecraft:magma_cube",
+    "minecraft:iron_golem"
+  ],
+  "rank_thresholds": [
+    { "name": "Tinkerer",      "wp_required": 0 },
+    { "name": "Mechanist",     "wp_required": 120,  "bonus_buffs": [{ "effect": "minecraft:haste", "duration": -1, "amplifier": 1 }] },
+    { "name": "Engineer",      "wp_required": 400,  "bonus_buffs": [{ "effect": "minecraft:strength", "duration": -1, "amplifier": 0 }] },
+    { "name": "Innovator",     "wp_required": 1200, "bonus_buffs": [{ "effect": "minecraft:haste", "duration": -1, "amplifier": 2 }] },
+    { "name": "Prime Inventor","wp_required": 3500, "bonus_buffs": [{ "effect": "minecraft:strength", "duration": -1, "amplifier": 1 }] }
+  ],
+  "forbidden_actions": [
+    { "type": "break_block", "param": "minecraft:crafting_table", "wp_cost": 10 },
+    { "type": "break_block", "param": "minecraft:furnace", "wp_cost": 10 },
+    { "type": "break_block", "param": "minecraft:anvil", "wp_cost": 25 }
+  ],
+  "invocations": [
+    {
+      "id": "reinforce",
+      "display_name": "Reinforce",
+      "type": "active",
+      "wp_cost": 25,
+      "min_rank": "Mechanist",
+      "cooldown_ticks": 1200,
+      "handler": "item_buff",
+      "required_tier": "NONE",
+      "params": {
+        "enchantment": "minecraft:unbreaking",
+        "level": 5,
+        "duration_ticks": 6000
+      }
+    },
+    {
+      "id": "overclock",
+      "display_name": "Overclock",
+      "type": "active",
+      "wp_cost": 40,
+      "min_rank": "Engineer",
+      "cooldown_ticks": 2400,
+      "handler": "buff",
+      "required_tier": "NONE",
+      "params": {
+        "effect": "minecraft:haste",
+        "duration": 600,
+        "amplifier": 2,
+        "target": "self"
+      }
+    },
+    {
+      "id": "golems_fury",
+      "display_name": "Golem's Fury",
+      "type": "active",
+      "wp_cost": 80,
+      "min_rank": "Innovator",
+      "cooldown_ticks": 2400,
+      "handler": "summon",
+      "required_tier": "NONE",
+      "params": {
+        "entity": "minecraft:iron_golem",
+        "count": 1
+      }
+    },
+    {
+      "id": "iron_ward",
+      "display_name": "Iron Ward",
+      "type": "anti",
+      "wp_cost": 130,
+      "min_rank": "Prime Inventor",
+      "cooldown_ticks": 12000,
+      "handler": "anti_invocation",
+      "required_tier": "NONE",
+      "params": {
+        "radius": 10.0,
+        "absorption_amplifier": 1,
+        "absorption_duration": 600
+      }
+    }
+  ]
+}

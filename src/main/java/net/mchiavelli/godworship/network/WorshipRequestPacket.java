@@ -82,9 +82,18 @@ public class WorshipRequestPacket {
 
                 // Deduct WP
                 cap.addWorshipPoints(godId, -god.getWorshipCost());
+                int newWp = cap.getWorshipPoints(godId);
 
                 // Apply active buffs
                 EffectHelper.applyBuffs(player, god.getActiveBuffs());
+
+                // Update attribute modifiers (scalable WP-based buffs)
+                EffectHelper.updateAttributeModifiers(player, god, newWp);
+
+                // Update XP level for Xerion-style gods
+                if (god.getXpPerPoint() > 0) {
+                    player.setExperienceLevels(newWp * god.getXpPerPoint());
+                }
 
                 // Apply rank bonus buffs
                 GodData.RankThreshold rank = god.getRankForWP(cap.getWorshipPoints(godId));

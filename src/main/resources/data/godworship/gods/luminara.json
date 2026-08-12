@@ -1,0 +1,106 @@
+{
+  "id": "luminara",
+  "display_name": "Luminara the Beginning of Life",
+  "description": "The first spark of vitality, growth, and creation.",
+  "alignment": "neutral_good",
+  "domain": "life, creation, vitality",
+  "texture": "godworship:textures/gui/gods/luminara.png",
+  "texture_dimensions": [64, 64],
+  "sacrifice_multiplier": 1.5,
+  "worship_interval": 700,
+  "worship_cost": 12,
+  "rival_gods": [],
+  "required_items": [
+    "minecraft:totem_of_undying"
+  ],
+  "dedication_buffs": [
+    { "effect": "minecraft:regeneration", "duration": -1, "amplifier": 0 }
+  ],
+  "active_buffs": [
+    { "effect": "minecraft:regeneration", "duration": 2400, "amplifier": 1 },
+    { "effect": "minecraft:absorption", "duration": 2400, "amplifier": 1 }
+  ],
+  "attribute_modifiers": [
+    {
+      "attribute": "minecraft:generic.max_health",
+      "base_amount": 0.2,
+      "operation": "add"
+    }
+  ],
+  "kill_targets": [],
+  "rank_thresholds": [
+    { "name": "Seedbearer",    "wp_required": 0 },
+    { "name": "Vitalist",      "wp_required": 100,  "bonus_buffs": [{ "effect": "minecraft:regeneration", "duration": -1, "amplifier": 0 }] },
+    { "name": "Lifebinder",    "wp_required": 350,  "bonus_buffs": [{ "effect": "minecraft:absorption", "duration": -1, "amplifier": 0 }] },
+    { "name": "Genesis Herald","wp_required": 1000, "bonus_buffs": [{ "effect": "minecraft:health_boost", "duration": -1, "amplifier": 1 }] },
+    { "name": "Dawnmother",    "wp_required": 3000, "bonus_buffs": [{ "effect": "minecraft:regeneration", "duration": -1, "amplifier": 1 }] }
+  ],
+  "forbidden_actions": [
+    { "type": "kill_entity", "param": "minecraft:villager", "wp_cost": 40 },
+    { "type": "kill_entity", "param": "minecraft:cow", "wp_cost": 10 },
+    { "type": "kill_entity", "param": "minecraft:pig", "wp_cost": 10 },
+    { "type": "kill_entity", "param": "minecraft:sheep", "wp_cost": 10 }
+  ],
+  "invocations": [
+    {
+      "id": "lifebloom",
+      "display_name": "Lifebloom",
+      "type": "active",
+      "wp_cost": 25,
+      "min_rank": "Vitalist",
+      "cooldown_ticks": 1200,
+      "handler": "buff",
+      "required_tier": "NONE",
+      "params": {
+        "effect": "minecraft:regeneration",
+        "duration": 200,
+        "amplifier": 1,
+        "radius": 10.0,
+        "target": "allies"
+      }
+    },
+    {
+      "id": "cleansing_light",
+      "display_name": "Cleansing Light",
+      "type": "active",
+      "wp_cost": 40,
+      "min_rank": "Lifebinder",
+      "cooldown_ticks": 1800,
+      "handler": "cleanse",
+      "required_tier": "NONE",
+      "params": {
+        "radius": 10.0,
+        "target": "allies",
+        "remove_type": "harmful"
+      }
+    },
+    {
+      "id": "genesis_pulse",
+      "display_name": "Genesis Pulse",
+      "type": "active",
+      "wp_cost": 120,
+      "min_rank": "Genesis Herald",
+      "cooldown_ticks": 6000,
+      "handler": "death_shield",
+      "required_tier": "NONE",
+      "params": {
+        "duration_ticks": 1200,
+        "revive_health": 10.0
+      }
+    },
+    {
+      "id": "purifying_radiance",
+      "display_name": "Purifying Radiance",
+      "type": "anti",
+      "wp_cost": 180,
+      "min_rank": "Dawnmother",
+      "cooldown_ticks": 14400,
+      "handler": "anti_invocation",
+      "required_tier": "NONE",
+      "params": {
+        "radius": 20.0,
+        "grant_immunity_ticks": 400
+      }
+    }
+  ]
+}
